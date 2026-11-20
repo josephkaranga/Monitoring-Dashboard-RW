@@ -1,10 +1,6 @@
 import { supabase } from '../utils/supabase';
 
-export type CommentCategory =
-  | 'progress_update'
-  | 'bottleneck'
-  | 'milestone'
-  | 'general';
+export type CommentCategory = 'progress_update' | 'bottleneck' | 'milestone' | 'general';
 
 export interface ProgressComment {
   id: string;
@@ -68,9 +64,7 @@ export async function fetchProgressComments(
     );
     const existingIds = new Set(data.map((d: ProgressComment) => d.id));
     const merged = [...data, ...local.filter(l => !existingIds.has(l.id))];
-    merged.sort(
-      (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
-    );
+    merged.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
     return merged;
   } catch {
     return getLocalComments().filter(
