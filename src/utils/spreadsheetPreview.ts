@@ -60,7 +60,11 @@ function resolveTarget(target: string): string {
   return `xl/${target.replace(/^\.\//, '')}`;
 }
 
-export function parseXlsx(buffer: ArrayBuffer | Uint8Array): PreviewSheet[] {
+/** maxRows: rows kept per sheet (the bulk upload reads more than a preview). */
+export function parseXlsx(
+  buffer: ArrayBuffer | Uint8Array,
+  maxRows: number = PREVIEW_MAX_ROWS
+): PreviewSheet[] {
   const bytes = buffer instanceof Uint8Array ? buffer : new Uint8Array(buffer);
   let tooLarge = false;
   const files = unzipSync(bytes, {
@@ -102,14 +106,14 @@ export function parseXlsx(buffer: ArrayBuffer | Uint8Array): PreviewSheet[] {
     const rows: string[][] = [];
     let truncated = false;
     for (const rowEl of byTag(parseXml(part), 'row')) {
-      if (rows.length >= PREVIEW_MAX_ROWS) {
+      if (rows.length >= maxRows) {
         truncated = true;
         break;
       }
       const rowNum = Number(rowEl.getAttribute('r')) || rows.length + 1;
       // Keep blank rows so row numbers match the original.
-      while (rows.length < rowNum - 1 && rows.length < PREVIEW_MAX_ROWS) rows.push([]);
-      if (rows.length >= PREVIEW_MAX_ROWS) {
+      while (rows.length < rowNum - 1 && rows.length < maxRows) rows.push([]);
+      if (rows.length >= maxRows) {
         truncated = true;
         break;
       }
@@ -139,7 +143,7 @@ export function parseXlsx(buffer: ArrayBuffer | Uint8Array): PreviewSheet[] {
 }
 
 /** RFC 4180 CSV: quoted fields, doubled quotes, CRLF or LF line ends. */
-export function parseCsv(text: string): PreviewSheet {
+export function parseCsv(text: string, maxRows: number = PREVIEW_MAX_ROWS): PreviewSheet {
   const rows: string[][] = [];
   let row: string[] = [];
   let field = '';
@@ -166,13 +170,13 @@ export function parseCsv(text: string): PreviewSheet {
       if (row.length > PREVIEW_MAX_COLS) truncated = true;
       row = [];
       field = '';
-      if (rows.length >= PREVIEW_MAX_ROWS) {
+      if (rows.length >= maxRows) {
         truncated = i < src.length - 1;
         break;
       }
     } else field += ch;
   }
-  if (rows.length < PREVIEW_MAX_ROWS && (field !== '' || row.length > 0)) {
+  if (rows.length < maxRows && (field !== '' || row.length > 0)) {
     row.push(field);
     rows.push(row.slice(0, PREVIEW_MAX_COLS));
   }

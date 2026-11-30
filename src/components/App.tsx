@@ -19,6 +19,7 @@ const MapPage = lazy(() => import('../pages/MapPage'));
 const ReportsPage = lazy(() => import('../pages/ReportsPage'));
 const StakeholdersPage = lazy(() => import('../pages/StakeholdersPage'));
 const NbsapLinksPage = lazy(() => import('../pages/NbsapLinksPage'));
+const BulkUploadPage = lazy(() => import('../pages/BulkUploadPage'));
 const RBISPage = lazy(() => import('../pages/BiodiversityDataPage'));
 const DataPipelinePage = lazy(() => import('../pages/DataPipelinePage'));
 const SettingsPage = lazy(() => import('../pages/SettingsPage'));
@@ -186,6 +187,7 @@ export default function App() {
                     }
                   >
                     <Route path="/reporting-toolkit" element={<ReportingToolkitPage />} />
+                    <Route path="/bulk-upload" element={<BulkUploadPage />} />
                   </Route>
 
                   {/* Risk register: hide from local reporters */}

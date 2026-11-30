@@ -661,3 +661,38 @@ export async function importReportsFromJSON(
     return { data: null, error: 'Invalid JSON format' };
   }
 }
+
+export interface ImportRowResult {
+  row: number;
+  ok: boolean;
+  errors: string[];
+  warnings: string[];
+}
+
+export interface ImportResult {
+  ok: boolean;
+  dry_run: boolean;
+  imported: number;
+  failed: number;
+  rows: ImportRowResult[];
+}
+
+/**
+ * M06: check (dry run) or import report rows (migration 046). Every row is
+ * checked like a form submission; if any row fails, nothing is saved.
+ * Row numbers in the result are 1-based positions in `rows`.
+ */
+export async function importReports(
+  rows: unknown[],
+  declaration: DqaDeclaration,
+  dryRun: boolean
+): Promise<ApiResponse<ImportResult>> {
+  const { data, error } = await supabase.rpc('import_reports', {
+    p_rows: rows,
+    p_declaration: declarationPayload(declaration),
+    p_dry_run: dryRun,
+  });
+  if (error) return { data: null, error: error.message };
+  if (!dryRun) _statsCache = { data: null, ts: 0 };
+  return { data: data as ImportResult, error: null };
+}

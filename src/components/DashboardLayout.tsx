@@ -85,7 +85,7 @@ export default function DashboardLayout() {
     to: `/reporting-toolkit?tool=${m.id}`,
     icon: `fa-${m.faIcon}`,
     label: `${m.id} · ${m.short}`,
-  }));
+  })).concat({ to: '/bulk-upload', icon: 'fa-file-arrow-up', label: 'Bulk Upload (CSV / Excel)' });
 
   const governanceNav = [
     // Verification Queue - only for lead_government_ministry_reporting and dashboard_management
@@ -708,6 +708,7 @@ function getPageTitle(pathname: string): string {
     '/targets': '22 National Targets',
     '/adaptive-management': 'Adaptive Management & Decision Support',
     '/reporting-toolkit': 'Reporting Modules',
+    '/bulk-upload': 'Bulk Upload',
     '/verification-queue': 'Verification Queue',
     '/compliance': 'Compliance & Accountability',
     '/risk': 'Risk Register & Mitigation Matrix',
