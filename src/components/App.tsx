@@ -18,6 +18,7 @@ const RiskPage = lazy(() => import('../pages/RiskPage'));
 const MapPage = lazy(() => import('../pages/MapPage'));
 const ReportsPage = lazy(() => import('../pages/ReportsPage'));
 const StakeholdersPage = lazy(() => import('../pages/StakeholdersPage'));
+const NbsapLinksPage = lazy(() => import('../pages/NbsapLinksPage'));
 const RBISPage = lazy(() => import('../pages/BiodiversityDataPage'));
 const DataPipelinePage = lazy(() => import('../pages/DataPipelinePage'));
 const SettingsPage = lazy(() => import('../pages/SettingsPage'));
@@ -168,6 +169,7 @@ export default function App() {
                   <Route path="/reports" element={<ReportsPage />} />
                   <Route path="/compliance" element={<CompliancePage />} />
                   <Route path="/stakeholders" element={<StakeholdersPage />} />
+                  <Route path="/nbsap-links" element={<NbsapLinksPage />} />
                   <Route path="/rbis" element={<RBISPage />} />
                   <Route path="/data-pipeline" element={<DataPipelinePage />} />
 

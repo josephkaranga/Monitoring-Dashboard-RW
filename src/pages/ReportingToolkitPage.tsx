@@ -43,6 +43,7 @@ import { TOOLKIT_TOOLS } from '../config/toolkitTools';
 import DataQualityChecklist from '../components/DataQualityChecklist';
 import QualityFlagsList from '../components/QualityFlagsList';
 import DisaggregationFields from '../components/DisaggregationFields';
+import TargetContextCard from '../components/TargetContextCard';
 import { useChecklistItems, useQualityPreview } from '../hooks/useDataQuality';
 import { emptyDeclaration, isChecklistComplete } from '../utils/dataQuality';
 import type { DqaDeclaration } from '../types/index';
@@ -845,83 +846,91 @@ const ReportForm = ({
                     ))}
                   </select>
                 ) : f.type === 'indicator_select' ? (
-                  <div>
-                    <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 4 }}>
-                      <button
-                        type="button"
-                        onClick={() => setBrowseAllIndicators(!browseAllIndicators)}
-                        style={{
-                          background: browseAllIndicators ? '#e0f2fe' : '#f1f5f9',
-                          border: '1px solid #cbd5e1',
-                          borderRadius: 6,
-                          padding: '2px 8px',
-                          fontSize: '0.68rem',
-                          fontWeight: 600,
-                          color: browseAllIndicators ? '#0369a1' : '#475569',
-                          cursor: 'pointer',
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: 4,
+                  <>
+                    {/* NBSAP chain: lead institutions, own role, cost (migration 048) */}
+                    <TargetContextCard
+                      targetId={formData.nbsap_target ? parseInt(formData.nbsap_target, 10) : null}
+                      institutionCode={formData.stakeholder || null}
+                      institutionId={institutionsByCode.get(formData.stakeholder || '')?.id ?? null}
+                    />
+                    <div>
+                      <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 4 }}>
+                        <button
+                          type="button"
+                          onClick={() => setBrowseAllIndicators(!browseAllIndicators)}
+                          style={{
+                            background: browseAllIndicators ? '#e0f2fe' : '#f1f5f9',
+                            border: '1px solid #cbd5e1',
+                            borderRadius: 6,
+                            padding: '2px 8px',
+                            fontSize: '0.68rem',
+                            fontWeight: 600,
+                            color: browseAllIndicators ? '#0369a1' : '#475569',
+                            cursor: 'pointer',
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: 4,
+                          }}
+                          title="Toggle between target indicators and full national indicator catalog"
+                        >
+                          <span className="fa-solid fa-list-check" />
+                          {browseAllIndicators
+                            ? '✓ Showing All 79 Indicators'
+                            : 'Browse All 79 Indicators'}
+                        </button>
+                      </div>
+                      <select
+                        value={formData[f.key] || ''}
+                        onChange={e => {
+                          const val = e.target.value;
+                          const ind = (
+                            browseAllIndicators ? allIndicators : availableIndicators
+                          ).find(i => i.id === parseInt(val, 10));
+                          setFormData(d => ({
+                            ...d,
+                            [f.key]: val,
+                            ...(ind?.nbsap_target_id
+                              ? { nbsap_target: String(ind.nbsap_target_id) }
+                              : {}),
+                            ...(ind?.unit ? { reported_unit: ind.unit } : {}),
+                          }));
+                          setErrors(err => ({ ...err, [f.key]: false, nbsap_target: false }));
                         }}
-                        title="Toggle between target indicators and full national indicator catalog"
+                        disabled={
+                          loadingIndicators || (!browseAllIndicators && !formData.nbsap_target)
+                        }
+                        style={{
+                          width: '100%',
+                          padding: '9px 12px',
+                          border: `1.5px solid ${errors[f.key] ? '#f43f5e' : '#e2e8f0'}`,
+                          borderRadius: 8,
+                          fontSize: '0.83rem',
+                          fontFamily: "'DM Sans', sans-serif",
+                          outline: 'none',
+                          background: '#fff',
+                          color: '#0f172a',
+                        }}
                       >
-                        <span className="fa-solid fa-list-check" />
-                        {browseAllIndicators
-                          ? '✓ Showing All 79 Indicators'
-                          : 'Browse All 79 Indicators'}
-                      </button>
+                        <option value="">
+                          {browseAllIndicators
+                            ? '— Select from All 79 National Indicators —'
+                            : !formData.nbsap_target
+                              ? 'Select target first (or click "Browse All 79 Indicators" above)'
+                              : loadingIndicators
+                                ? 'Loading indicators...'
+                                : '— Select Indicator —'}
+                        </option>
+                        {(browseAllIndicators ? allIndicators : availableIndicators).map(
+                          indicator => (
+                            <option key={indicator.id} value={indicator.id}>
+                              #{indicator.id}: {indicator.name} ({indicator.status || 'Active'}){' '}
+                              {indicator.unit ? `[${indicator.unit}]` : ''}
+                            </option>
+                          )
+                        )}
+                      </select>
                     </div>
-                    <select
-                      value={formData[f.key] || ''}
-                      onChange={e => {
-                        const val = e.target.value;
-                        const ind = (
-                          browseAllIndicators ? allIndicators : availableIndicators
-                        ).find(i => i.id === parseInt(val, 10));
-                        setFormData(d => ({
-                          ...d,
-                          [f.key]: val,
-                          ...(ind?.nbsap_target_id
-                            ? { nbsap_target: String(ind.nbsap_target_id) }
-                            : {}),
-                          ...(ind?.unit ? { reported_unit: ind.unit } : {}),
-                        }));
-                        setErrors(err => ({ ...err, [f.key]: false, nbsap_target: false }));
-                      }}
-                      disabled={
-                        loadingIndicators || (!browseAllIndicators && !formData.nbsap_target)
-                      }
-                      style={{
-                        width: '100%',
-                        padding: '9px 12px',
-                        border: `1.5px solid ${errors[f.key] ? '#f43f5e' : '#e2e8f0'}`,
-                        borderRadius: 8,
-                        fontSize: '0.83rem',
-                        fontFamily: "'DM Sans', sans-serif",
-                        outline: 'none',
-                        background: '#fff',
-                        color: '#0f172a',
-                      }}
-                    >
-                      <option value="">
-                        {browseAllIndicators
-                          ? '— Select from All 79 National Indicators —'
-                          : !formData.nbsap_target
-                            ? 'Select target first (or click "Browse All 79 Indicators" above)'
-                            : loadingIndicators
-                              ? 'Loading indicators...'
-                              : '— Select Indicator —'}
-                      </option>
-                      {(browseAllIndicators ? allIndicators : availableIndicators).map(
-                        indicator => (
-                          <option key={indicator.id} value={indicator.id}>
-                            #{indicator.id}: {indicator.name} ({indicator.status || 'Active'}){' '}
-                            {indicator.unit ? `[${indicator.unit}]` : ''}
-                          </option>
-                        )
-                      )}
-                    </select>
-                  </div>
+                  </>
                 ) : f.type === 'institution_auto' ? (
                   (() => {
                     const config = formData.stakeholder

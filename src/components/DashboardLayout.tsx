@@ -114,6 +114,8 @@ export default function DashboardLayout() {
     { to: '/reports', icon: 'fa-file-contract', label: 'Reports', visible: true },
     // Stakeholders - visible to all roles including public_viewer
     { to: '/stakeholders', icon: 'fa-users', label: 'Stakeholders', visible: true },
+    // NBSAP links: module -> stakeholders -> lead institutions -> targets -> budget
+    { to: '/nbsap-links', icon: 'fa-sitemap', label: 'NBSAP Links & Budget', visible: true },
     // Map - visible to all roles including public_viewer
     { to: '/map', icon: 'fa-map-location-dot', label: 'District Map', visible: true },
   ].filter(item => item.visible);

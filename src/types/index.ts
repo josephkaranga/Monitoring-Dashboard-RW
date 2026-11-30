@@ -749,3 +749,57 @@ export interface AuthState {
 // ── AUTOMATIC REPORTING ──────────────────────────────────────
 
 export * from './automaticReporting';
+
+// ── NBSAP 2025-2030 links (migration 048) ─────────────────────
+export interface NbsapInstitutionRef {
+  code: string;
+  name: string;
+  activities: number;
+}
+
+/** One row of v_target_nbsap_links. */
+export interface TargetNbsapLinks {
+  target_id: number;
+  title: string;
+  budget_usd: number | null;
+  budget_rwf: number | null;
+  budget_source: string | null;
+  lead_institutions: NbsapInstitutionRef[];
+  collaborating_institutions: NbsapInstitutionRef[];
+  activity_count: number;
+  indicator_count: number;
+  framework_lead: string | null;
+  reported_budget_rwf: number;
+}
+
+/** One row of v_reporting_chain: module -> stakeholder -> target. */
+export interface ReportingChainRow {
+  tool_id: string;
+  institution_id: number;
+  institution_code: string;
+  institution_name: string;
+  category: string;
+  target_id: number;
+  /** lead / collaborator in the NBSAP sectoral plans, or assigned otherwise. */
+  role: 'lead' | 'collaborator' | 'assigned';
+  lead_activities: number;
+  collaborator_activities: number;
+  target_title: string;
+  lead_institutions: NbsapInstitutionRef[];
+  indicator_count: number;
+  budget_usd: number | null;
+  budget_rwf: number | null;
+}
+
+export interface NbsapSectorActivity {
+  id: number;
+  sector: string;
+  source_table: string;
+  item_no: number;
+  activity: string;
+  start_year: number | null;
+  end_year: number | null;
+  target_source: 'stated' | 'section' | 'none';
+  parties: { role: 'lead' | 'collaborator'; label: string; institution_id: number | null }[];
+  targets: { target_id: number }[];
+}
