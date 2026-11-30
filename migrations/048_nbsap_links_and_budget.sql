@@ -201,7 +201,7 @@ ON CONFLICT DO NOTHING;
 DO $$
 BEGIN
   IF (SELECT count(*) FROM public.nbsap_sector_activities) < 69 THEN
-    RAISE EXCEPTION 'Expected @@COUNT@@ NBSAP sectoral activities';
+    RAISE EXCEPTION 'Expected 69 NBSAP sectoral activities';
   END IF;
 END $$;
 
