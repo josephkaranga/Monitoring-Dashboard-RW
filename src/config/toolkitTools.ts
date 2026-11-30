@@ -58,7 +58,7 @@ export const TOOLKIT_TOOLS: ToolkitTool[] = [
       },
       {
         key: 'institution',
-        label: 'Lead Institution',
+        label: 'Reporting Institution',
         type: 'institution_auto',
         required: true,
       },
@@ -341,7 +341,7 @@ export const TOOLKIT_TOOLS: ToolkitTool[] = [
       },
       {
         key: 'institution',
-        label: 'Lead Institution',
+        label: 'Research Institution',
         type: 'text',
         placeholder: 'University or institute',
         required: true,
