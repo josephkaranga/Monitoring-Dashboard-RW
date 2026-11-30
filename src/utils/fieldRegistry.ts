@@ -20,7 +20,12 @@ export interface FieldMeta {
 // one becomes an unknown that falls into "Other".
 const FIELD_REGISTRY: Record<string, FieldMeta> = {
   // ── Reporting Context ───────────────────────────────────
-  stakeholder: { section: 'Reporting Context', label: 'Reporting Stakeholder' },
+  stakeholder: { section: 'Reporting Context', label: 'Collaborating Organization' },
+  collaborator_other: {
+    section: 'Reporting Context',
+    label: 'Collaborating Organization (not listed)',
+  },
+  lead_institution: { section: 'Reporting Context', label: 'Lead Institution' },
   institution: { section: 'Reporting Context', label: 'Institution' },
   institution_type: { section: 'Reporting Context', label: 'Institution Type' },
   period: { section: 'Reporting Context', label: 'Reporting Period' },

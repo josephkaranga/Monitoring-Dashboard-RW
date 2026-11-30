@@ -490,6 +490,10 @@ export interface ToolkitReport {
   district: string | null;
   institution: string | null;
   nbsap_target_id: number | null;
+  /** Lead institution that validates before REMA (migration 049). */
+  lead_institution_id?: number | null;
+  /** Organisation not in the list, entered by the lead (049). */
+  collaborator_other?: string | null;
   nbsap_target?: { id: number; title: string; progress: number; goal: string } | null;
   indicator_id?: number | null;
   nbsap_indicator?: {

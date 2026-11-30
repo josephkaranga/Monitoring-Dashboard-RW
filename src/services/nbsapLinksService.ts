@@ -56,3 +56,22 @@ export async function fetchSectorActivities(targetId?: number): Promise<NbsapSec
   if (error) throw new Error(`Could not load NBSAP sectoral activities: ${error.message}`);
   return (data || []) as unknown as NbsapSectorActivity[];
 }
+
+export interface TargetLead {
+  target_id: number;
+  institution_id: number;
+  code: string;
+  name: string;
+  source: string;
+}
+
+/** Lead institutions of a target (migration 049: NBSAP sectoral plans). */
+export async function fetchTargetLeads(targetId: number): Promise<TargetLead[]> {
+  const { data, error } = await supabase
+    .from('v_target_leads')
+    .select('target_id, institution_id, code, name, source')
+    .eq('target_id', targetId)
+    .order('name');
+  if (error) throw new Error(`Could not load the lead institutions: ${error.message}`);
+  return (data || []) as TargetLead[];
+}

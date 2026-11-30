@@ -37,6 +37,7 @@ import { allowedDistrictIds } from '../services/institutionService';
 import ResubmitReportModal from '../components/ResubmitReportModal';
 import DraftStatusBar from '../components/DraftStatusBar';
 import TwoStepStakeholderSelect from '../components/TwoStepStakeholderSelect';
+import LeadInstitutionSelect from '../components/LeadInstitutionSelect';
 import { useDraftAutosave } from '../hooks/useDraftAutosave';
 import { ConfirmModal, CoordinatePicker, DatePicker } from '../components/common';
 import { TOOLKIT_TOOLS } from '../config/toolkitTools';
@@ -417,6 +418,9 @@ const ReportForm = ({
       tool.fields.forEach(f => {
         if (f.required && !formData[f.key]?.trim()) newErrors[f.key] = true;
       });
+      // "Other" collaborating organisation needs its name (migration 049).
+      if (formData.collaborator_other !== undefined && !formData.collaborator_other.trim())
+        newErrors.collaborator_other = true;
       if (Object.keys(newErrors).length) {
         setErrors(newErrors);
         toast.error('Please fill in all required fields');
@@ -801,16 +805,85 @@ const ReportForm = ({
                     }}
                   />
                 ) : f.type === 'stakeholder_select' ? (
-                  <TwoStepStakeholderSelect
-                    groups={stakeholderGroups}
+                  <>
+                    <TwoStepStakeholderSelect
+                      groups={stakeholderGroups}
+                      value={formData[f.key] || ''}
+                      onChange={code => {
+                        setFormData(d => ({ ...d, [f.key]: code }));
+                        setErrors(err => ({ ...err, [f.key]: false }));
+                      }}
+                      invalid={!!errors[f.key]}
+                      loading={loadingInstitutions || loadingScopes}
+                      emptyMessage="No data-entry access for this module — ask your institution administrator"
+                    />
+                    {/* "Other": an organisation not in the list, entered by the
+                        lead institution's staff (migration 049). Districts always lead. */}
+                    {tool.id !== 'T02' && (
+                      <div style={{ marginTop: 6 }}>
+                        <label
+                          style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: 6,
+                            fontSize: '0.74rem',
+                            color: '#475569',
+                            cursor: 'pointer',
+                          }}
+                        >
+                          <input
+                            type="checkbox"
+                            checked={formData.collaborator_other !== undefined}
+                            onChange={e => {
+                              const on = e.target.checked;
+                              setFormData(d => {
+                                const { collaborator_other: _drop, ...rest } = d;
+                                return on ? { ...rest, collaborator_other: '' } : rest;
+                              });
+                              setErrors(err => ({ ...err, collaborator_other: false }));
+                            }}
+                          />
+                          Other — the collaborating organisation is not in the list (your
+                          institution, above, reports for it as lead)
+                        </label>
+                        {formData.collaborator_other !== undefined && (
+                          <input
+                            type="text"
+                            aria-label="Collaborating Organization (not listed)"
+                            value={formData.collaborator_other}
+                            maxLength={200}
+                            placeholder="Name of the organisation"
+                            onChange={e => {
+                              const v = e.target.value;
+                              setFormData(d => ({ ...d, collaborator_other: v }));
+                              setErrors(err => ({ ...err, collaborator_other: false }));
+                            }}
+                            style={{
+                              width: '100%',
+                              marginTop: 4,
+                              padding: '8px 12px',
+                              border: `1.5px solid ${errors.collaborator_other ? '#f43f5e' : '#e2e8f0'}`,
+                              borderRadius: 8,
+                              fontSize: '0.83rem',
+                              fontFamily: "'DM Sans', sans-serif",
+                              outline: 'none',
+                            }}
+                          />
+                        )}
+                      </div>
+                    )}
+                  </>
+                ) : f.type === 'lead_select' ? (
+                  <LeadInstitutionSelect
+                    targetId={formData.nbsap_target ? parseInt(formData.nbsap_target, 10) : null}
+                    collaboratorCode={formData.stakeholder || ''}
+                    otherMode={formData.collaborator_other !== undefined}
                     value={formData[f.key] || ''}
                     onChange={code => {
                       setFormData(d => ({ ...d, [f.key]: code }));
                       setErrors(err => ({ ...err, [f.key]: false }));
                     }}
                     invalid={!!errors[f.key]}
-                    loading={loadingInstitutions || loadingScopes}
-                    emptyMessage="No data-entry access for this module — ask your institution administrator"
                   />
                 ) : f.type === 'target_select' ? (
                   <select
@@ -2027,11 +2100,21 @@ const ReportForm = ({
                       <strong>Module:</strong> {tool.id} — {tool.name}
                     </div>
                     <div>
-                      <strong>Reporting Stakeholder:</strong>{' '}
-                      {formData.stakeholder
-                        ? getStakeholderConfig(formData.stakeholder)?.name || formData.stakeholder
-                        : '—'}
+                      <strong>Collaborating Organization:</strong>{' '}
+                      {formData.collaborator_other
+                        ? `${formData.collaborator_other} (entered by ${formData.stakeholder})`
+                        : formData.stakeholder
+                          ? getStakeholderConfig(formData.stakeholder)?.name || formData.stakeholder
+                          : '—'}
                     </div>
+                    {formData.lead_institution && (
+                      <div>
+                        <strong>Lead Institution:</strong>{' '}
+                        {institutionsByCode.get(formData.lead_institution)?.name ||
+                          formData.lead_institution}{' '}
+                        — validates before REMA
+                      </div>
+                    )}
                     <div>
                       <strong>Target:</strong>{' '}
                       {formData.nbsap_target ? `Target ${formData.nbsap_target}` : '—'}

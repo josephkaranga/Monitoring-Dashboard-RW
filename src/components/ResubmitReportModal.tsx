@@ -39,6 +39,8 @@ const LOCKED = new Set([
   'nbsap_target',
   'indicator',
   'period',
+  'lead_institution',
+  'collaborator_other',
 ]);
 
 const field: React.CSSProperties = {

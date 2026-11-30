@@ -31,7 +31,7 @@ let remaVerifier: string;
 let sysAdmin: string; // dashboard_management, no validator scope
 
 let indicatorId: number;
-const TARGET = 1;
+const TARGET = 21; // led by REMA (NBSAP), so REMA can report it as lead (049)
 let periodSeq = 0;
 
 const STAGES = ['district', 'ministry', 'nisr', 'rlmua', 'rema'] as const;

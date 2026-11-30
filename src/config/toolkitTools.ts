@@ -13,7 +13,8 @@ export type ToolFieldType =
   | 'institution_auto'
   | 'district_select'
   | 'target_select'
-  | 'indicator_select';
+  | 'indicator_select'
+  | 'lead_select';
 
 export interface ToolField {
   key: string;
@@ -51,7 +52,7 @@ export const TOOLKIT_TOOLS: ToolkitTool[] = [
     fields: [
       {
         key: 'stakeholder',
-        label: 'Reporting Stakeholder',
+        label: 'Collaborating Organization',
         type: 'stakeholder_select',
         required: true,
       },
@@ -94,6 +95,7 @@ export const TOOLKIT_TOOLS: ToolkitTool[] = [
         required: true,
       },
       { key: 'nbsap_target', label: 'NBSAP Target', type: 'target_select', required: true },
+      { key: 'lead_institution', label: 'Lead Institution', type: 'lead_select', required: true },
       { key: 'indicator', label: 'Related Indicator', type: 'indicator_select', required: true },
       {
         key: 'reported_value',
@@ -137,7 +139,7 @@ export const TOOLKIT_TOOLS: ToolkitTool[] = [
     fields: [
       {
         key: 'stakeholder',
-        label: 'Reporting Stakeholder',
+        label: 'District (lead institution)',
         type: 'stakeholder_select',
         required: true,
       },
@@ -245,7 +247,7 @@ export const TOOLKIT_TOOLS: ToolkitTool[] = [
     fields: [
       {
         key: 'stakeholder',
-        label: 'Reporting Stakeholder',
+        label: 'Collaborating Organization',
         type: 'stakeholder_select',
         required: true,
       },
@@ -290,6 +292,7 @@ export const TOOLKIT_TOOLS: ToolkitTool[] = [
         required: true,
       },
       { key: 'nbsap_target', label: 'NBSAP Target', type: 'target_select', required: true },
+      { key: 'lead_institution', label: 'Lead Institution', type: 'lead_select', required: true },
       { key: 'indicator', label: 'Related Indicator', type: 'indicator_select', required: true },
       {
         key: 'eia_compliance',
@@ -332,7 +335,7 @@ export const TOOLKIT_TOOLS: ToolkitTool[] = [
     fields: [
       {
         key: 'stakeholder',
-        label: 'Reporting Stakeholder',
+        label: 'Collaborating Organization',
         type: 'stakeholder_select',
         required: true,
       },
@@ -370,6 +373,7 @@ export const TOOLKIT_TOOLS: ToolkitTool[] = [
         required: true,
       },
       { key: 'nbsap_target', label: 'NBSAP Target', type: 'target_select', required: true },
+      { key: 'lead_institution', label: 'Lead Institution', type: 'lead_select', required: true },
       { key: 'indicator', label: 'Related Indicator', type: 'indicator_select', required: true },
       {
         key: 'ecosystem_assessed',
