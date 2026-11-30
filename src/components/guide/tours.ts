@@ -10,7 +10,7 @@
 // ============================================================
 
 import type { RolePermissions, UserRole } from '../../types/index';
-import type { Translated } from '../../i18n/LanguageContext';
+import type { Translated } from '../../i18n/lang';
 
 /** What the guide knows about the signed-in user (from AuthContext and useMyScopes). */
 export interface GuideContext {

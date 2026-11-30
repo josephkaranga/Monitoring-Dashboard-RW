@@ -11,16 +11,12 @@ import React, { createContext, useCallback, useContext, useEffect, useState } fr
 import { useAuth } from '../services/AuthContext';
 import { fetchUserSettings } from '../services/dataService';
 
-export type Lang = 'en' | 'rw' | 'fr';
-export const LANGS: Lang[] = ['en', 'rw', 'fr'];
-/** One text in every interface language. */
-export type Translated = Record<Lang, string>;
+import { isLang, tr, type Lang, type Translated } from './lang';
+
+export { LANGS, isLang, fill, tr } from './lang';
+export type { Lang, Translated } from './lang';
 
 const STORAGE_KEY = 'nbsap.lang';
-
-export function isLang(v: unknown): v is Lang {
-  return typeof v === 'string' && (LANGS as string[]).includes(v);
-}
 
 function readCached(): Lang {
   try {
@@ -29,17 +25,6 @@ function readCached(): Lang {
   } catch {
     return 'en';
   }
-}
-
-/** Fill {name} placeholders. */
-export function fill(text: string, vars?: Record<string, string | number>): string {
-  if (!vars) return text;
-  return text.replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m));
-}
-
-/** The text in `lang`, falling back to English. */
-export function tr(t: Translated, lang: Lang, vars?: Record<string, string | number>): string {
-  return fill(t[lang] || t.en, vars);
 }
 
 interface LanguageValue {
