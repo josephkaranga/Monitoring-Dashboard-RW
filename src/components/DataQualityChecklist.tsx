@@ -39,6 +39,7 @@ export default function DataQualityChecklist({
 
   return (
     <fieldset
+      data-guide="report-checklist"
       aria-label="Data quality checklist"
       style={{
         border: `1.5px solid ${complete ? '#86efac' : '#e2e8f0'}`,

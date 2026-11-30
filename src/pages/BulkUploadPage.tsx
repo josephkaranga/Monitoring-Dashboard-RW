@@ -226,7 +226,7 @@ export default function BulkUploadPage() {
       )}
 
       {/* 1. Module and template */}
-      <div style={card}>
+      <div data-guide="bulk-template" style={card}>
         <h3 style={{ margin: '0 0 8px', fontSize: '0.92rem' }}>1. Module and template</h3>
         <div role="tablist" style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 12 }}>
           {REPORTING_MODULES.map(m => (
@@ -287,7 +287,7 @@ export default function BulkUploadPage() {
       </div>
 
       {/* 2. File */}
-      <div style={card}>
+      <div data-guide="bulk-file" style={card}>
         <h3 style={{ margin: '0 0 8px', fontSize: '0.92rem' }}>2. Your file</h3>
         <input
           key={fileKey}
@@ -332,7 +332,7 @@ export default function BulkUploadPage() {
       </div>
 
       {/* 3. Declaration */}
-      <div style={card}>
+      <div data-guide="bulk-declaration" style={card}>
         <h3 style={{ margin: '0 0 8px', fontSize: '0.92rem' }}>
           3. Data-quality declaration (covers every row of the file)
         </h3>
@@ -349,7 +349,7 @@ export default function BulkUploadPage() {
       </div>
 
       {/* 4. Check and import */}
-      <div style={card}>
+      <div data-guide="bulk-import" style={card}>
         <h3 style={{ margin: '0 0 8px', fontSize: '0.92rem' }}>4. Check, then import</h3>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
           <button

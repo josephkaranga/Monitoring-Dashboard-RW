@@ -819,7 +819,7 @@ export function ReportsPage() {
             <div style={{ fontSize: '0.72rem', color: '#94a3b8' }}>{reports.length} reports</div>
           </div>
         </div>
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+        <div data-guide="reports-actions" style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           <button
             onClick={() => setShowFilters(f => !f)}
             style={{
@@ -1037,6 +1037,7 @@ export function ReportsPage() {
 
       {/* ── Tab Nav ── */}
       <div
+        data-guide="reports-tabs"
         style={{
           display: 'flex',
           gap: 2,

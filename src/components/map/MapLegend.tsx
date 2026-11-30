@@ -149,6 +149,7 @@ export function MapLegend({
 
   return (
     <div
+      data-guide="map-legend"
       role="region"
       aria-label="Map legend"
       style={{

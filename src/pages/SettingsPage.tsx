@@ -12,6 +12,7 @@ import type { UserSettings, NotificationPreferences } from '../types/index';
 import { USER_ROLE_LABELS } from '../types/index';
 import toast from 'react-hot-toast';
 import { passwordProblem } from '../utils/passwordPolicy';
+import { isLang, useLanguage } from '../i18n/LanguageContext';
 // ── Toggle ────────────────────────────────────────────────────
 const Toggle = ({ checked, onChange }: { checked: boolean; onChange: (v: boolean) => void }) => (
   <label
@@ -104,6 +105,7 @@ const SectionHead = ({ children }: { children: React.ReactNode }) => (
 
 export default function SettingsPage() {
   const { user, permissions, refreshProfile } = useAuth();
+  const { setLang } = useLanguage();
   const [activeTab, setActiveTab] = useState('General');
 
   const [settings, setSettings] = useState<Partial<UserSettings>>({
@@ -154,9 +156,13 @@ export default function SettingsPage() {
     setSaving(true);
     const r = await saveUserSettings(user.id, settings);
     if (r.error) toast.error(r.error);
-    else toast.success('Settings saved');
+    else {
+      toast.success('Settings saved');
+      // Translated parts of the interface (the Virtual Guide) switch at once.
+      if (isLang(settings.language)) setLang(settings.language);
+    }
     setSaving(false);
-  }, [user?.id, settings]);
+  }, [user?.id, settings, setLang]);
 
   const handleSaveNotif = useCallback(async () => {
     if (!user?.id) return;
@@ -401,6 +407,8 @@ export default function SettingsPage() {
 
               <SectionHead>Language</SectionHead>
               <select
+                data-guide="settings-language"
+                aria-label="Interface language"
                 value={settings.language || 'en'}
                 onChange={e => setSettings(s => ({ ...s, language: e.target.value }))}
                 style={{

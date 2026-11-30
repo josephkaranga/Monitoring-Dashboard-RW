@@ -1710,16 +1710,18 @@ export default function DashboardPageRedesign() {
     <div>
       {/* ═══ EXECUTIVE SUMMARY ═══ */}
       {s && (
-        <ExecSummaryUN
-          avgProgress={s.avgProgress}
-          targets={targets}
-          indicators={indicators}
-          onOpen={onOpen}
-        />
+        <div data-guide="dash-summary">
+          <ExecSummaryUN
+            avgProgress={s.avgProgress}
+            targets={targets}
+            indicators={indicators}
+            onOpen={onOpen}
+          />
+        </div>
       )}
 
       {/* ═══ KEY NATIONAL METRICS ═══ */}
-      <div style={{ ...card, marginBottom: 20 }}>
+      <div data-guide="dash-metrics" style={{ ...card, marginBottom: 20 }}>
         <div style={cardHead}>
           <div style={cardTitle}>Key national metrics</div>
           <div style={cardSub}>Click any metric for district-level breakdown</div>
@@ -1803,22 +1805,30 @@ export default function DashboardPageRedesign() {
       </div>
 
       {/* ═══ GOAL HIERARCHY ═══ */}
-      <GoalHierarchyUN targets={targets} indicators={indicators} onOpen={onOpen} />
+      <div data-guide="dash-hierarchy">
+        <GoalHierarchyUN targets={targets} indicators={indicators} onOpen={onOpen} />
+      </div>
 
       {/* ═══ MILESTONE TRACKER ═══ */}
-      <MilestoneTrackerUN targets={targets} onOpen={onOpen} />
+      <div data-guide="dash-milestones">
+        <MilestoneTrackerUN targets={targets} onOpen={onOpen} />
+      </div>
 
       {/* ═══ VALIDATION PIPELINE (stage filters) ═══ */}
-      <ValidationPipelineCard
-        rows={pipeline}
-        filter={activityFilter}
-        onFilter={setActivityFilter}
-        style={{ ...card, padding: '16px 20px', marginBottom: 20 }}
-      />
+      <div data-guide="dash-pipeline">
+        <ValidationPipelineCard
+          rows={pipeline}
+          filter={activityFilter}
+          onFilter={setActivityFilter}
+          style={{ ...card, padding: '16px 20px', marginBottom: 20 }}
+        />
+      </div>
 
       {/* ═══ ATTENTION + RECENT ACTIVITY ═══ */}
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20, marginBottom: 20 }}>
-        <AttentionPanelUN targets={targets} indicators={indicators} onOpen={onOpen} />
+        <div data-guide="dash-attention" style={{ display: 'grid' }}>
+          <AttentionPanelUN targets={targets} indicators={indicators} onOpen={onOpen} />
+        </div>
 
         <div style={card}>
           <div style={cardHead}>

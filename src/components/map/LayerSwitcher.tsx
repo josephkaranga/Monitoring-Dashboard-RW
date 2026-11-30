@@ -46,6 +46,7 @@ export function LayerSwitcher({
 
   return (
     <div
+      data-guide="map-layers"
       style={{ display: 'flex', alignItems: 'center', gap: 8, width: isMobile ? '100%' : 'auto' }}
     >
       <label

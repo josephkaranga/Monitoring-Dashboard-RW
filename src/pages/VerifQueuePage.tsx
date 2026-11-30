@@ -1068,6 +1068,7 @@ export default function VerifQueuePage() {
     <div>
       {/* Header */}
       <div
+        data-guide="queue-header"
         style={{
           display: 'flex',
           alignItems: 'flex-start',
@@ -1110,6 +1111,7 @@ export default function VerifQueuePage() {
         </div>
         <div style={{ display: 'flex', gap: 8 }}>
           <select
+            data-guide="queue-view"
             value={view}
             onChange={e => setView(e.target.value as View)}
             aria-label="Which reports to show"
@@ -1218,7 +1220,7 @@ export default function VerifQueuePage() {
           <p style={{ fontSize: '0.85rem' }}>No submissions match this filter.</p>
         </div>
       ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+        <div data-guide="queue-list" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           {reports.map(report => {
             const st = statusBadge(report);
             const hasAttachments = (report.attachments || []).length > 0;

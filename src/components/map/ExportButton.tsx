@@ -76,6 +76,7 @@ export const ExportButton: React.FC<ExportButtonProps> = ({
   return (
     <div
       ref={dropdownRef}
+      data-guide="map-export"
       style={{ position: 'relative', display: 'inline-block' }}
       onKeyDown={handleKeyDown}
     >

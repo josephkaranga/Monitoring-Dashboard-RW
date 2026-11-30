@@ -92,6 +92,7 @@ export const TimeSlider = React.memo(function TimeSlider({
 
   return (
     <div
+      data-guide="map-time"
       style={{
         padding: '10px 14px',
         background: 'var(--surface-2)',

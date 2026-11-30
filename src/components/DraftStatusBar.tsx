@@ -31,6 +31,7 @@ export default function DraftStatusBar({
   if (status === 'conflict') {
     return (
       <div
+        data-guide="report-draft"
         role="alert"
         style={{
           background: '#fef3c7',
@@ -71,6 +72,7 @@ export default function DraftStatusBar({
 
   return (
     <div
+      data-guide="report-draft"
       aria-live="polite"
       style={{
         display: 'flex',

@@ -698,6 +698,7 @@ const ReportForm = ({
       >
         {/* Header */}
         <div
+          data-guide="report-header"
           style={{
             display: 'flex',
             alignItems: 'center',
@@ -752,6 +753,7 @@ const ReportForm = ({
         />
         <form onSubmit={handleSubmit}>
           <div
+            data-guide="report-fields"
             style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14, marginBottom: 18 }}
           >
             {tool.fields.map(f => (
@@ -1848,6 +1850,7 @@ const ReportForm = ({
             Supporting evidence <span style={{ color: '#f43f5e' }}>*</span>
           </div>
           <div
+            data-guide="report-evidence"
             onClick={() => fileInputRef.current?.click()}
             onDragOver={e => e.preventDefault()}
             onDrop={e => {
@@ -2026,6 +2029,7 @@ const ReportForm = ({
           <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 8 }}>
             <button
               type="submit"
+              data-guide="report-submit"
               disabled={submitting || !checklistComplete || previewHasErrors}
               title={
                 !checklistComplete
@@ -2254,6 +2258,19 @@ export default function ReportingToolkitPage() {
     initTool ? TOOLKIT_TOOLS.find(t => t.id === initTool) || null : null
   );
   const [showSuccess, setShowSuccess] = useState(false);
+
+  // A new ?tool= link (side menu, Virtual Guide) opens that module even when
+  // this page is already showing; the initial value is handled above.
+  const lastToolParam = useRef(initTool);
+  useEffect(() => {
+    if (initTool === lastToolParam.current) return;
+    lastToolParam.current = initTool;
+    const t = initTool ? TOOLKIT_TOOLS.find(x => x.id === initTool) : undefined;
+    if (!t) return;
+    setResumeDraft(null);
+    setShowSuccess(false);
+    setActiveTool(t);
+  }, [initTool]);
   const [activeSubTab, setActiveSubTab] = useState<'submissions' | 'analytics'>('submissions');
   const [toolFilter, setToolFilter] = useState('ALL');
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -2418,6 +2435,7 @@ export default function ReportingToolkitPage() {
       {/* M03: drafts — resume on any device */}
       {drafts.length > 0 && (
         <div
+          data-guide="toolkit-drafts"
           style={{
             background: '#fff',
             border: '1px solid #e2e8f0',
@@ -2502,6 +2520,7 @@ export default function ReportingToolkitPage() {
 
       {/* Tool cards grid — responsive */}
       <div
+        data-guide="toolkit-modules"
         style={{
           display: 'grid',
           gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))',
@@ -2595,6 +2614,7 @@ export default function ReportingToolkitPage() {
 
       {/* Submissions section */}
       <div
+        data-guide="toolkit-submissions"
         style={{
           background: '#fff',
           borderRadius: 14,

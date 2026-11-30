@@ -43,6 +43,7 @@ export function OverlayToggles({ overlays, onToggle, isMobile = false }: Overlay
 
   return (
     <div
+      data-guide="map-overlays"
       role="group"
       aria-label="Map overlay toggles"
       style={{

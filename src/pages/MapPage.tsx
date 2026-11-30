@@ -1230,6 +1230,7 @@ export function MapPage() {
 
             {!loading && !error && geoData && (
               <svg
+                data-guide="map-canvas"
                 viewBox={`${mapView.x} ${mapView.y} ${mapView.width} ${mapView.height}`}
                 style={{
                   width: '100%',

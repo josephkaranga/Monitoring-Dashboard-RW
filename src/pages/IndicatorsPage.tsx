@@ -571,6 +571,7 @@ export default function IndicatorsPage() {
 
       {/* Tier stat strip */}
       <div
+        data-guide="indicators-tiers"
         style={{
           display: 'grid',
           gridTemplateColumns: 'repeat(5, 1fr)',
@@ -1078,6 +1079,7 @@ export default function IndicatorsPage() {
 
       {/* Table */}
       <div
+        data-guide="indicators-list"
         style={{
           background: 'var(--surface)',
           borderRadius: 'var(--radius)',

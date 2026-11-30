@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useEffect } from 'react';
 import { Outlet, NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { ErrorBoundary } from './ErrorBoundary';
 import { useAuth } from '../services/AuthContext';
@@ -8,8 +8,20 @@ import toast from 'react-hot-toast';
 import PendingRequestsBadge from './PendingRequestsBadge';
 import { useMyScopes } from '../hooks/useInstitutions';
 import { REPORTING_MODULES } from '../utils/reportingTools';
+import VirtualGuide from './guide/VirtualGuide';
+import { SIDEBAR_EVENT } from './guide/guideDom';
+import { LanguageProvider } from '../i18n/LanguageContext';
 // DashboardLayout component: Provides the main layout for the dashboard, including sidebar navigation, topbar, and page content area.
-export default function DashboardLayout() {
+// Everything inside the signed-in layout follows the interface language.
+export default function DashboardLayoutWithLanguage() {
+  return (
+    <LanguageProvider>
+      <DashboardLayout />
+    </LanguageProvider>
+  );
+}
+
+function DashboardLayout() {
   const { user, permissions, signOut } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
@@ -17,6 +29,14 @@ export default function DashboardLayout() {
   const [notifOpen, setNotifOpen] = useState(false);
   const { notifications, unreadCount, markAllRead } = useNotifications();
   const pendingCount = usePendingCount();
+
+  // The Virtual Guide opens the mobile menu for steps that point into it.
+  useEffect(() => {
+    const onGuide = (e: Event) =>
+      setSidebarOpen(!!(e as CustomEvent<{ open: boolean }>).detail?.open);
+    window.addEventListener(SIDEBAR_EVENT, onGuide);
+    return () => window.removeEventListener(SIDEBAR_EVENT, onGuide);
+  }, []);
 
   const handleSignOut = useCallback(async () => {
     await signOut();
@@ -271,7 +291,7 @@ export default function DashboardLayout() {
       </div>
 
       {/* Nav */}
-      <nav style={{ flex: 1, overflowY: 'auto', padding: '8px 0' }}>
+      <nav data-guide="sidebar" style={{ flex: 1, overflowY: 'auto', padding: '8px 0' }}>
         <NavSection title="Analytics" items={analyticsNav} />
         {canSeeReporting && <NavSection title="Reporting Modules" items={reportingNav} />}
         <NavSection title="Governance" items={governanceNav} />
@@ -393,7 +413,10 @@ export default function DashboardLayout() {
               />
             </button>
             <div>
-              <h2 style={{ fontSize: '1.1rem', fontWeight: 700, color: 'var(--text-1)' }}>
+              <h2
+                data-guide="page-title"
+                style={{ fontSize: '1.1rem', fontWeight: 700, color: 'var(--text-1)' }}
+              >
                 {getPageTitle(location.pathname)}
               </h2>
               <p style={{ fontSize: '0.75rem', color: 'var(--text-3)', marginTop: 1 }}>
@@ -407,8 +430,11 @@ export default function DashboardLayout() {
             {/* Pending Requests Badge (Admin only) */}
             {user?.role === 'dashboard_management' && <PendingRequestsBadge />}
 
+            {/* Virtual Guide */}
+            <VirtualGuide />
+
             {/* Notifications */}
-            <div style={{ position: 'relative' }}>
+            <div data-guide="notifications" style={{ position: 'relative' }}>
               <button
                 onClick={() => {
                   const opening = !notifOpen;
@@ -590,6 +616,9 @@ export default function DashboardLayout() {
             {/* Settings shortcut */}
             <button
               onClick={() => navigate('/settings')}
+              data-guide="settings-button"
+              aria-label="Settings"
+              title="Settings"
               style={{
                 width: 36,
                 height: 36,
@@ -672,7 +701,7 @@ export default function DashboardLayout() {
         </header>
 
         {/* Page content */}
-        <div style={{ padding: '24px 28px', flex: 1 }}>
+        <div data-guide="page-content" style={{ padding: '24px 28px', flex: 1 }}>
           <ErrorBoundary>
             <Outlet />
           </ErrorBoundary>

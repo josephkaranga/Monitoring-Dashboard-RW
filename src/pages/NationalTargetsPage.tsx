@@ -339,6 +339,7 @@ export default function NationalTargetsPage() {
 
       {/* Filter bar */}
       <div
+        data-guide="targets-search"
         style={{
           ...card,
           padding: '12px 16px',
@@ -424,7 +425,7 @@ export default function NationalTargetsPage() {
       </div>
 
       {/* Accordion */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+      <div data-guide="targets-list" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
         {filtered.length === 0 ? (
           <div style={{ ...card, padding: 48, textAlign: 'center', color: 'var(--text-3)' }}>
             <i
