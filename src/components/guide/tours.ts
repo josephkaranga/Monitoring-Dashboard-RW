@@ -133,6 +133,9 @@ export const UI = {
     'Vous pouvez la revoir à tout moment depuis le bouton Guide.'
   ),
   suggested: T('Suggested next', 'Ibyo wakurikizaho', 'À suivre'),
+  upNext: T('Up next: {tour}', 'Igikurikiraho: {tour}', 'Ensuite : {tour}'),
+  nextTour: T('Next tour', 'Isomo rikurikira', 'Visite suivante'),
+  startNext: T('Start the next tour', 'Tangira isomo rikurikiraho', 'Commencer la visite suivante'),
   allDone: T(
     'You have completed every tour available to your role.',
     'Warangije amasomo yose ajyanye n’inshingano zawe.',
@@ -1025,6 +1028,20 @@ export function stepsFor(tour: GuideTour, ctx: GuideContext): GuideStep[] {
 
 export function toursFor(ctx: GuideContext): GuideTour[] {
   return TOURS.filter(t => t.available(ctx) && stepsFor(t, ctx).length > 0);
+}
+
+/**
+ * The tours to go on to after `afterId`: those the user has not finished,
+ * in menu order, starting with the one after it and wrapping round.
+ */
+export function upcomingTours(
+  tours: GuideTour[],
+  afterId: string,
+  isDone: (tour: GuideTour) => boolean
+): GuideTour[] {
+  const i = tours.findIndex(t => t.id === afterId);
+  const ordered = i < 0 ? tours : [...tours.slice(i + 1), ...tours.slice(0, i)];
+  return ordered.filter(t => t.id !== afterId && !isDone(t));
 }
 
 export function stepBody(step: GuideStep, ctx: GuideContext): Translated {

@@ -172,6 +172,70 @@ describe('VirtualGuide', () => {
     expect(within(first).getByRole('button', { name: 'Restart' })).toBeInTheDocument();
   });
 
+  it('goes straight on to the next tour from the last step, without the list', async () => {
+    seen();
+    renderGuide();
+    openList();
+    fireEvent.click(
+      within(screen.getAllByRole('listitem')[0]).getByRole('button', { name: 'Start' })
+    );
+    for (let i = 0; i < 5; i++)
+      fireEvent.click(await screen.findByRole('button', { name: /Next/ }));
+    expect(await screen.findByText('Step 6 of 6')).toBeInTheDocument();
+    expect(screen.getByText('Up next: Understanding the dashboard')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Finish' })).toBeInTheDocument();
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Start the next tour: Understanding the dashboard' })
+    );
+    expect(await screen.findByText('Step 1 of 6')).toBeInTheDocument();
+    expect(within(stepDialog()).getByText('Understanding the dashboard')).toBeInTheDocument();
+    expect(screen.queryByText('Tour complete')).toBeNull();
+
+    // The first tour counts as finished.
+    const saved = JSON.parse(localStorage.getItem('nbsap.guide.v1.user-1')!);
+    expect(Object.keys(saved.completed)).toEqual(['getting-started']);
+    expect(saved.active).toEqual({ tourId: 'dashboard', step: 0 });
+  });
+
+  it('offers the next tour first on the completion card', async () => {
+    seen();
+    renderGuide();
+    openList();
+    fireEvent.click(
+      within(screen.getAllByRole('listitem')[1]).getByRole('button', { name: 'Start' })
+    );
+    for (let i = 0; i < 5; i++)
+      fireEvent.click(await screen.findByRole('button', { name: /Next/ }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Finish' }));
+    expect(await screen.findByText('Tour complete')).toBeInTheDocument();
+
+    const nextBtn = screen.getByRole('button', {
+      name: 'Start the next tour: Targets and indicators',
+    });
+    expect(nextBtn).toHaveFocus();
+    fireEvent.click(nextBtn);
+    expect(await screen.findByText('Step 1 of 4')).toBeInTheDocument();
+  });
+
+  it('on the last tour, offers the unfinished ones from the start', async () => {
+    localStorage.setItem(
+      'nbsap.guide.v1.user-1',
+      JSON.stringify({
+        completed: { dashboard: 1, 'targets-indicators': 1, map: 1 },
+        active: { tourId: 'reports', step: 1 },
+        welcomeSeen: true,
+      })
+    );
+    renderGuide();
+    openList();
+    fireEvent.click(
+      within(screen.getAllByRole('listitem')[4]).getByRole('button', { name: 'Resume' })
+    );
+    expect(await screen.findByText('Step 2 of 2')).toBeInTheDocument();
+    expect(screen.getByText('Up next: Getting started')).toBeInTheDocument();
+  });
+
   it('explains a step whose element is not on screen, and still lets you continue', async () => {
     seen();
     renderGuide();

@@ -12,6 +12,7 @@ import {
   stepBody,
   onRoute,
   splitRoute,
+  upcomingTours,
   type GuideContext,
 } from './tours';
 
@@ -165,6 +166,32 @@ describe('role-specific tours', () => {
       isInstitutionAdmin: false,
     };
     expect(ids(ctx)).toEqual(common);
+  });
+});
+
+describe('upcomingTours', () => {
+  const tours = toursFor(ctxFor('public_viewer'));
+  const ids = (list: { id: string }[]) => list.map(t => t.id);
+
+  it('starts with the tour after the current one and wraps round', () => {
+    expect(ids(upcomingTours(tours, 'map', () => false))).toEqual([
+      'reports',
+      'getting-started',
+      'dashboard',
+      'targets-indicators',
+    ]);
+  });
+
+  it('skips finished tours and the current one', () => {
+    const done = new Set(['reports', 'dashboard']);
+    expect(ids(upcomingTours(tours, 'map', t => done.has(t.id)))).toEqual([
+      'getting-started',
+      'targets-indicators',
+    ]);
+  });
+
+  it('is empty when everything else is finished', () => {
+    expect(upcomingTours(tours, 'map', t => t.id !== 'map')).toEqual([]);
   });
 });
 

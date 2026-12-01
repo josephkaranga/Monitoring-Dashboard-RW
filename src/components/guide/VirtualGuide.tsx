@@ -24,6 +24,7 @@ import {
   stepBody,
   stepsFor,
   toursFor,
+  upcomingTours,
   type GuideContext,
   type GuideTour,
 } from './tours';
@@ -184,6 +185,20 @@ export default function VirtualGuide() {
     if (stepIndex >= steps.length - 1) finishTour();
     else goTo(stepIndex + 1);
   }, [stepIndex, steps.length, finishTour, goTo]);
+
+  // The tour that follows the current one, so the user can go straight on.
+  const isDone = useCallback(
+    (x: GuideTour) => tourStatus(progress, x.id, x.version) === 'done',
+    [progress]
+  );
+  const nextAfterActive = activeTour ? upcomingTours(tours, activeTour.id, isDone)[0] : undefined;
+
+  const continueToNext = useCallback(() => {
+    if (!activeTour || !nextAfterActive) return;
+    complete(activeTour.id, activeTour.version);
+    closeSidebar();
+    startTour(nextAfterActive.id, 0);
+  }, [activeTour, nextAfterActive, complete, closeSidebar, startTour]);
 
   const back = useCallback(() => {
     if (stepIndex > 0) goTo(stepIndex - 1);
@@ -357,6 +372,8 @@ export default function VirtualGuide() {
         lang={htmlLang}
         onBack={back}
         onNext={next}
+        nextTourTitle={nextAfterActive ? t(nextAfterActive.title) : null}
+        onNextTour={continueToNext}
         onExit={exitTour}
         onEnd={endTour}
       />
@@ -537,13 +554,8 @@ export default function VirtualGuide() {
       </Modal>
     );
   } else if (panel === 'done' && doneTour) {
-    const suggestions = tours
-      .filter(x => x.id !== doneTour.id)
-      .filter(x => {
-        const s = tourStatus(progress, x.id, x.version);
-        return s === 'new' || s === 'updated';
-      })
-      .slice(0, 2);
+    // The next tour in menu order first, so the user can carry straight on.
+    const suggestions = upcomingTours(tours, doneTour.id, isDone).slice(0, 2);
     overlay = (
       <Modal
         labelledBy="vg-done-title"
@@ -574,7 +586,7 @@ export default function VirtualGuide() {
           <p className="vg-muted">{t(UI.allDone)}</p>
         ) : (
           <ul className="vg-list">
-            {suggestions.map(s => (
+            {suggestions.map((s, i) => (
               <li key={s.id} className="vg-tour">
                 <span className="vg-tour-icon" aria-hidden="true">
                   <i className={`fa-solid ${s.icon}`} />
@@ -585,10 +597,13 @@ export default function VirtualGuide() {
                 </div>
                 <button
                   type="button"
-                  className="vg-btn vg-primary vg-small"
+                  className={`vg-btn vg-small ${i === 0 ? 'vg-primary' : ''}`}
+                  autoFocus={i === 0}
                   onClick={() => startTour(s.id, 0)}
+                  aria-label={i === 0 ? `${t(UI.startNext)}: ${t(s.title)}` : undefined}
                 >
-                  {t(UI.start)}
+                  {i === 0 ? t(UI.nextTour) : t(UI.start)}{' '}
+                  {i === 0 && <i className="fa-solid fa-arrow-right" aria-hidden="true" />}
                 </button>
               </li>
             ))}
@@ -600,8 +615,8 @@ export default function VirtualGuide() {
           </button>
           <button
             type="button"
-            className="vg-btn vg-primary"
-            autoFocus
+            className={`vg-btn ${suggestions.length === 0 ? 'vg-primary' : ''}`}
+            autoFocus={suggestions.length === 0}
             onClick={() => {
               setPanel('none');
               buttonRef.current?.focus();
@@ -639,6 +654,8 @@ function StepView({
   lang,
   onBack,
   onNext,
+  nextTourTitle,
+  onNextTour,
   onExit,
   onEnd,
 }: {
@@ -655,6 +672,9 @@ function StepView({
   lang: string;
   onBack: () => void;
   onNext: () => void;
+  /** Title of the tour that follows, offered on the last step; null when none is left. */
+  nextTourTitle: string | null;
+  onNextTour: () => void;
   onExit: () => void;
   onEnd: () => void;
 }) {
@@ -801,6 +821,10 @@ function StepView({
           {body}
         </p>
 
+        {last && nextTourTitle && (
+          <p className="vg-upnext">{t(UI.upNext, { tour: nextTourTitle })}</p>
+        )}
+
         <div className="vg-step-foot">
           <button type="button" className="vg-btn vg-link vg-small" onClick={onEnd}>
             {t(UI.endTour)}
@@ -811,10 +835,26 @@ function StepView({
                 <i className="fa-solid fa-arrow-left" aria-hidden="true" /> {t(UI.back)}
               </button>
             )}
-            <button type="button" className="vg-btn vg-primary" onClick={onNext}>
-              {last ? t(UI.finish) : t(UI.next)}{' '}
-              {!last && <i className="fa-solid fa-arrow-right" aria-hidden="true" />}
-            </button>
+            {last && nextTourTitle ? (
+              <>
+                <button type="button" className="vg-btn" onClick={onNext}>
+                  {t(UI.finish)}
+                </button>
+                <button
+                  type="button"
+                  className="vg-btn vg-primary"
+                  onClick={onNextTour}
+                  aria-label={`${t(UI.startNext)}: ${nextTourTitle}`}
+                >
+                  {t(UI.nextTour)} <i className="fa-solid fa-arrow-right" aria-hidden="true" />
+                </button>
+              </>
+            ) : (
+              <button type="button" className="vg-btn vg-primary" onClick={onNext}>
+                {last ? t(UI.finish) : t(UI.next)}{' '}
+                {!last && <i className="fa-solid fa-arrow-right" aria-hidden="true" />}
+              </button>
+            )}
           </div>
         </div>
         {!isMobile && <div className="vg-hint">{t(UI.keyboardHint)}</div>}
@@ -970,6 +1010,7 @@ const GUIDE_CSS = `
 .vg-link { border-color: transparent; background: none; color: var(--text-3); padding: 0 6px; }
 .vg-link:hover { color: var(--text-1); border-color: transparent; }
 .vg-small { min-height: 32px; padding: 0 11px; font-size: 0.76rem; }
+.vg-upnext { margin: 10px 0 0; font-size: 0.8rem; font-weight: 600; color: var(--text-2); }
 .vg-icon-btn {
   width: 34px; height: 34px; border-radius: 8px; border: none; background: none;
   color: var(--text-3); cursor: pointer; flex-shrink: 0;
